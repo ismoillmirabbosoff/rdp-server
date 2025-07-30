@@ -1,0 +1,5 @@
+services:
+  simple_rdp_server:
+    build: .
+    ports:
+      - "3389:3389"
