@@ -1,23 +1,30 @@
 FROM ubuntu:22.04
 
-# Zarur paketlar
+ENV DEBIAN_FRONTEND=noninteractive
+
 RUN apt-get update && apt-get install -y \
-    build-essential cmake pkg-config \
+    build-essential net-tools cmake pkg-config \
     libx11-dev libxext-dev libxfixes-dev \
     libxrandr-dev libxtst-dev libssl-dev \
-    openssl
+    openssl \
+    xfce4 xfce4-goodies xorg dbus-x11 x11-xserver-utils \
+    xrdp sudo
 
-# Ishchi katalog
-WORKDIR /app
+RUN adduser --disabled-password --gecos "" rdpuser && \
+    echo 'rdpuser:rdppassword' | chpasswd && \
+    adduser rdpuser sudo
 
-# Hammasini konteynerga nusxalash
-COPY . .
+RUN echo "xfce4-session" > /home/rdpuser/.xsession && \
+    mkdir -p /home/rdpuser/.config && \
+    chown -R rdpuser:rdpuser /home/rdpuser
 
-# Build scriptni ishga tushirish
-RUN chmod +x build.sh && ./build.sh
-
-# Port (agar kerak bo‘lsa)
 EXPOSE 3389
 
-# Run
-CMD ["./build/rdp-server"]
+WORKDIR /app
+COPY . .
+
+RUN chmod +x build.sh start.sh && ./build.sh
+
+CMD ["./start.sh"]
+
+
